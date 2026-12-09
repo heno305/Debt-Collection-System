@@ -1,1 +1,115 @@
 
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام تحصيل الديون</title>
+<style>
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f3f6f4;
+  color:#24352b;
+}
+header {
+  background:#087443;
+  color:white;
+  padding:25px 18px;
+}
+header h2 {margin:0 0 10px}
+header p {margin:0}
+.container {padding:16px}
+h3 {color:#087443}
+.cards {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.card {
+  background:white;
+  padding:18px 12px;
+  border-radius:12px;
+  box-shadow:0 2px 8px #0001;
+}
+.card p {color:#68756d;margin:5px 0}
+.number {
+  font-size:23px;
+  font-weight:bold;
+  color:#087443;
+}
+.yellow {border-right:5px solid #e9b928}
+.green {border-right:5px solid #087443}
+button {
+  background:#087443;
+  color:white;
+  border:0;
+  padding:13px;
+  border-radius:8px;
+  width:100%;
+  font-size:16px;
+  margin-top:15px;
+}
+footer {
+  text-align:center;
+  padding:20px;
+  color:#777;
+  font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>نظام تحصيل الديون</h2>
+<p>لوحة متابعة التمويلات المتعثرة</p>
+</header>
+
+<div class="container">
+
+<h3>لوحة التحكم الرئيسية</h3>
+
+<div class="cards">
+
+<div class="card green">
+<p>عدد العملاء</p>
+<div class="number">120</div>
+</div>
+
+<div class="card yellow">
+<p>التمويلات المتعثرة</p>
+<div class="number">85</div>
+</div>
+
+<div class="card green">
+<p>إجمالي المديونية</p>
+<div class="number">50 مليون</div>
+</div>
+
+<div class="card yellow">
+<p>المبالغ المحصلة</p>
+<div class="number">12 مليون</div>
+</div>
+
+</div>
+
+<h3>إدارة التحصيل</h3>
+
+<div class="card">
+<p>متابعة العملاء المتأخرين عن السداد</p>
+<button onclick="alert('سيتم تطوير شاشة العملاء في المرحلة القادمة')">
+عرض العملاء
+</button>
+</div>
+
+<footer>
+نظام تجريبي - بيانات افتراضية للتعلم
+<br>
+إعداد وتطوير نظام تحصيل الديون
+</footer>
+
+</div>
+</body>
+</html>
