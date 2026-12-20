@@ -1,115 +1,122 @@
-
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نظام تحصيل الديون</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام إدارة تحصيل الديون</title>
 <style>
-* {box-sizing:border-box}
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f3f6f4;
-  color:#24352b;
-}
-header {
-  background:#087443;
-  color:white;
-  padding:25px 18px;
-}
-header h2 {margin:0 0 10px}
-header p {margin:0}
-.container {padding:16px}
-h3 {color:#087443}
-.cards {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-}
-.card {
-  background:white;
-  padding:18px 12px;
-  border-radius:12px;
-  box-shadow:0 2px 8px #0001;
-}
-.card p {color:#68756d;margin:5px 0}
-.number {
-  font-size:23px;
-  font-weight:bold;
-  color:#087443;
-}
-.yellow {border-right:5px solid #e9b928}
-.green {border-right:5px solid #087443}
-button {
-  background:#087443;
-  color:white;
-  border:0;
-  padding:13px;
-  border-radius:8px;
-  width:100%;
-  font-size:16px;
-  margin-top:15px;
-}
-footer {
-  text-align:center;
-  padding:20px;
-  color:#777;
-  font-size:13px;
-}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f3;color:#24352b;font-family:Tahoma,Arial,sans-serif}
+header{background:#087443;color:white;padding:24px 18px}header h1{margin:0 0 8px;font-size:24px}header p{margin:0}
+main{max-width:1100px;margin:auto;padding:16px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+button{border:0;border-radius:9px;background:#087443;color:white;padding:11px 15px;font:inherit;cursor:pointer}
+nav button{background:#e1eee6;color:#087443}nav button.active{background:#087443;color:white}
+input,select,textarea{font:inherit;border:1px solid #d6e0d9;border-radius:8px;padding:10px;min-width:0;background:white}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.card,.panel{background:white;border:1px solid #e2eae4;border-radius:13px;padding:16px;box-shadow:0 2px 9px #00000009}
+.card{border-right:5px solid #087443}.card.yellow{border-right-color:#e9b928}.card span{display:block;color:#718078;margin-bottom:12px}.card b{font-size:22px;color:#087443}
+h2{color:#087443;font-size:20px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar input{flex:1}
+table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:right;padding:11px;border-bottom:1px solid #e5ebe6}th{background:#f4f8f5;color:#58685e}
+.tablebox{overflow:auto}.actions{display:flex;gap:5px}.actions button{padding:7px;font-size:12px}.edit{background:#e6f0e9;color:#087443}.del{background:#fbe8e8;color:#a22}
+.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:13px;color:#66756b}.full{grid-column:1/-1}
+dialog{border:0;border-radius:14px;width:min(650px,95%);padding:0}dialog::backdrop{background:#0008}.modal{padding:18px}.modalhead{background:#edf5ef;padding:14px 18px;display:flex;justify-content:space-between}
+.note{background:#fff7d9;padding:12px;border-radius:9px;margin-top:14px;color:#705600}footer{text-align:center;color:#78847c;padding:22px;font-size:12px}
+@media(max-width:700px){.cards{grid-template-columns:1fr 1fr}header h1{font-size:20px}}@media(max-width:430px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
 </style>
 </head>
 <body>
-
-<header>
-<h2>نظام تحصيل الديون</h2>
-<p>لوحة متابعة التمويلات المتعثرة</p>
-</header>
-
-<div class="container">
-
-<h3>لوحة التحكم الرئيسية</h3>
-
+<header><h1>نظام إدارة ومتابعة تحصيل الديون</h1><p>منصة تجريبية لمتابعة العملاء والتمويلات المتعثرة</p></header>
+<main>
+<nav>
+<button class="active" data-page="home">لوحة التحكم</button>
+<button data-page="clients">العملاء والتمويلات</button>
+<button data-page="payments">عمليات التحصيل</button>
+<button data-page="backup">النسخ الاحتياطي</button>
+</nav>
+<section id="home">
+<h2>المؤشرات الرئيسية</h2>
 <div class="cards">
-
-<div class="card green">
-<p>عدد العملاء</p>
-<div class="number">120</div>
+<div class="card"><span>عدد العملاء</span><b id="nClients">0</b></div>
+<div class="card yellow"><span>التمويلات المتأخرة</span><b id="nLate">0</b></div>
+<div class="card"><span>الرصيد المتبقي</span><b id="nBalance">0</b><small>ريال</small></div>
+<div class="card yellow"><span>إجمالي التحصيل</span><b id="nPaid">0</b><small>ريال</small></div>
 </div>
-
-<div class="card yellow">
-<p>التمويلات المتعثرة</p>
-<div class="number">85</div>
+<div class="panel"><h3>آخر عمليات التحصيل</h3><div id="latest"></div></div>
+<div class="note">نسخة تجريبية ببيانات افتراضية. لا تدخل بيانات مصرفية أو شخصية حقيقية في هذه النسخة.</div>
+</section>
+<section id="clients" class="hidden">
+<h2>إدارة العملاء والتمويلات</h2>
+<div class="toolbar"><input id="search" placeholder="ابحث باسم العميل أو رقم التمويل"><select id="riskFilter"><option value="">كل المخاطر</option><option>منخفض</option><option>متوسط</option><option>مرتفع</option><option>حرج</option></select><button id="add">＋ إضافة عميل</button></div>
+<div class="panel tablebox"><table><thead><tr><th>العميل</th><th>رقم التمويل</th><th>العقد</th><th>الرصيد المتبقي</th><th>التأخير</th><th>المخاطر</th><th>الإجراءات</th></tr></thead><tbody id="clientRows"></tbody></table></div>
+</section>
+<section id="payments" class="hidden">
+<h2>تسجيل عملية تحصيل</h2>
+<div class="panel">
+<form id="paymentForm" class="grid">
+<div class="field"><label>العميل</label><select id="payClient" required></select></div>
+<div class="field"><label>التاريخ</label><input id="payDate" type="date" required></div>
+<div class="field"><label>المبلغ (ريال)</label><input id="payAmount" type="number" min="1" required></div>
+<div class="field"><label>طريقة التحصيل</label><select id="payMethod"><option>نقدي</option><option>تحويل بنكي</option><option>إيداع</option><option>أخرى</option></select></div>
+<div class="field"><label>المحصل</label><input id="payCollector"></div>
+<div class="field"><label>رقم السند</label><input id="payReceipt"></div>
+<div class="field full"><button>حفظ عملية التحصيل</button></div>
+</form>
 </div>
-
-<div class="card green">
-<p>إجمالي المديونية</p>
-<div class="number">50 مليون</div>
-</div>
-
-<div class="card yellow">
-<p>المبالغ المحصلة</p>
-<div class="number">12 مليون</div>
-</div>
-
-</div>
-
-<h3>إدارة التحصيل</h3>
-
-<div class="card">
-<p>متابعة العملاء المتأخرين عن السداد</p>
-<button onclick="alert('سيتم تطوير شاشة العملاء في المرحلة القادمة')">
-عرض العملاء
-</button>
-</div>
-
-<footer>
-نظام تجريبي - بيانات افتراضية للتعلم
-<br>
-إعداد وتطوير نظام تحصيل الديون
-</footer>
-
-</div>
-</body>
-</html>
+<h2>سجل العمليات</h2><div class="panel tablebox"><table><thead><tr><th>التاريخ</th><th>العميل</th><th>المبلغ</th><th>الطريقة</th><th>المحصل</th></tr></thead><tbody id="paymentRows"></tbody></table></div>
+</section>
+<section id="backup" class="hidden">
+<h2>النسخ الاحتياطي</h2><div class="panel"><p>احفظ نسخة من بيانات النظام في ملف JSON.</p><button id="export">تنزيل نسخة احتياطية</button><hr><p>استعادة نسخة سابقة (سيتم استبدال البيانات الحالية).</p><input id="file" type="file" accept=".json"><button id="restore">استعادة البيانات</button></div>
+<div class="note">البيانات تحفظ محلياً في المتصفح على الجهاز نفسه. احتفظ بنسخة احتياطية بانتظام.</div>
+</section>
+<footer>نظام تجريبي لإدارة التحصيل — إصدار أولي</footer>
+</main>
+<dialog id="dlg"><div class="modalhead"><b id="dlgTitle">إضافة عميل</b><button type="button" id="close">إغلاق</button></div><div class="modal">
+<form id="clientForm" class="grid">
+<input id="editId" type="hidden">
+<div class="field"><label>اسم العميل *</label><input id="name" required></div>
+<div class="field"><label>رقم الهاتف</label><input id="phone"></div>
+<div class="field"><label>رقم التمويل *</label><input id="fin" required></div>
+<div class="field"><label>نوع العقد</label><select id="contract"><option>مرابحة</option><option>إجارة</option><option>مشاركة</option><option>مضاربة</option><option>أخرى</option></select></div>
+<div class="field"><label>إجمالي التمويل</label><input id="total" type="number" min="0" required></div>
+<div class="field"><label>الرصيد المتبقي</label><input id="balance" type="number" min="0" required></div>
+<div class="field"><label>أيام التأخير</label><input id="days" type="number" min="0" value="0"></div>
+<div class="field"><label>مستوى المخاطر</label><select id="risk"><option>منخفض</option><option selected>متوسط</option><option>مرتفع</option><option>حرج</option></select></div>
+<div class="field full"><label>الفرع / ملاحظات</label><input id="branch" placeholder="اسم الفرع"></div>
+<div class="field full"><button>حفظ بيانات العميل</button></div>
+</form></div></dialog>
+<script>
+const KEY='debt_collection_v2';let db;
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateNow=()=>new Date().toISOString().slice(0,10);
+function initial(){return {clients:[
+{id:1,name:'أحمد محمد علي',phone:'770000101',fin:'FIN-2026-001',contract:'مرابحة',total:3000000,balance:1800000,days:95,risk:'مرتفع',branch:'فرع حدة'},
+{id:2,name:'محمد عبدالله',phone:'770000102',fin:'FIN-2026-002',contract:'إجارة',total:2500000,balance:2200000,days:120,risk:'حرج',branch:'المركز الرئيسي'},
+{id:3,name:'علي حسن صالح',phone:'770000103',fin:'FIN-2026-003',contract:'مرابحة',total:1800000,balance:900000,days:45,risk:'متوسط',branch:'فرع التحرير'}],
+payments:[{id:1,cid:1,date:dateNow(),amount:100000,method:'نقدي',collector:'هاني'},{id:2,cid:3,date:dateNow(),amount:60000,method:'نقدي',collector:'هاني'}]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function render(){
+let paid=db.payments.reduce((s,p)=>s+Number(p.amount),0),bal=db.clients.reduce((s,c)=>s+Number(c.balance),0);
+nClients.textContent=db.clients.length;nLate.textContent=db.clients.filter(c=>c.days>0).length;nBalance.textContent=fmt(bal);nPaid.textContent=fmt(paid);
+latest.innerHTML=db.payments.slice(-5).reverse().map(p=>{let c=db.clients.find(x=>x.id===p.cid);return `<p>${esc(p.date)} — ${esc(c?.name||'عميل')} — <b>${fmt(p.amount)} ريال</b></p>`}).join('')||'لا توجد عمليات';
+let q=(search.value||'').toLowerCase(),r=riskFilter.value;
+let arr=db.clients.filter(c=>(!q||(c.name+' '+c.fin).toLowerCase().includes(q))&&(!r||c.risk===r));
+clientRows.innerHTML=arr.map(c=>`<tr><td>${esc(c.name)}<small>${esc(c.phone)}</small></td><td>${esc(c.fin)}</td><td>${esc(c.contract)}</td><td>${fmt(c.balance)} ريال</td><td>${c.days} يوم</td><td>${esc(c.risk)}</td><td><div class="actions"><button class="edit" onclick="editClient(${c.id})">تعديل</button><button onclick="goPay(${c.id})">تحصيل</button><button class="del" onclick="removeClient(${c.id})">حذف</button></div></td></tr>`).join('')||'<tr><td colspan="7">لا توجد نتائج</td></tr>';
+payClient.innerHTML=db.clients.map(c=>`<option value="${c.id}">${esc(c.name)} — ${esc(c.fin)}</option>`).join('');
+paymentRows.innerHTML=db.payments.slice().reverse().map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(db.clients.find(c=>c.id===p.cid)?.name||'محذوف')}</td><td>${fmt(p.amount)} ريال</td><td>${esc(p.method)}</td><td>${esc(p.collector||'-')}</td></tr>`).join('');
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));b.classList.add('active');document.getElementById(b.dataset.page).classList.remove('hidden');render()});
+function reset(){clientForm.reset();editId.value='';risk.value='متوسط';dlgTitle.textContent='إضافة عميل'}
+add.onclick=()=>{reset();dlg.showModal()};close.onclick=()=>dlg.close();
+clientForm.onsubmit=e=>{e.preventDefault();let id=Number(editId.value),c={id:id||Date.now(),name:name.value.trim(),phone:phone.value,fin:fin.value.trim(),contract:contract.value,total:Number(total.value),balance:Number(balance.value),days:Number(days.value||0),risk:risk.value,branch:branch.value};if(c.balance>c.total){alert('الرصيد المتبقي أكبر من إجمالي التمويل');return}if(id)db.clients=db.clients.map(x=>x.id===id?c:x);else db.clients.push(c);dlg.close();save()};
+function editClient(id){let c=db.clients.find(x=>x.id===id);reset();dlgTitle.textContent='تعديل بيانات العميل';editId.value=c.id;['name','phone','fin','contract','total','balance','days','risk','branch'].forEach(k=>document.getElementById(k).value=c[k]??'');dlg.showModal()}
+function removeClient(id){if(confirm('هل تريد حذف العميل؟')){db.clients=db.clients.filter(c=>c.id!==id);save()}}
+function goPay(id){document.querySelector('[data-page="payments"]').click();payClient.value=id}
+search.oninput=riskFilter.onchange=render;
+payDate.value=dateNow();
+paymentForm.onsubmit=e=>{e.preventDefault();let id=Number(payClient.value),amount=Number(payAmount.value),c=db.clients.find(x=>x.id===id);if(!c||amount<=0)return;if(amount>c.balance&&!confirm('المبلغ أكبر من الرصيد. متابعة؟'))return;c.balance=Math.max(0,c.balance-amount);db.payments.push({id:Date.now(),cid:id,date:payDate.value,amount,method:payMethod.value,collector:payCollector.value,receipt:payReceipt.value});paymentForm.reset();payDate.value=dateNow();save();alert('تم تسجيل العملية وتحديث الرصيد')};
+function download(content,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+export.onclick=()=>download(JSON.stringify(db,null,2),'debt-backup.json','application/json');
+restore.onclick=()=>{let f=file.files[0];if(!f)return alert('اختر ملف JSON');if(!confirm('سيتم استبدال البيانات الحالية. متابعة؟'))return;let reader=new FileReader();reader.onload=()=>{try{let x=JSON.parse(reader.result);if(!Array.isArray(x.clients)||!Array.isArray(x.payments))throw 0;db=x;save();alert('تمت الاستعادة')}catch(e){alert('ملف غير صالح')}};reader.readAsText(f)};
+try{db=JSON.parse(localStorage.getItem(KEY))||initial()}catch(e){db=initial()}save();
+</script>
+</body></html>
