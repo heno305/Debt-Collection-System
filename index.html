@@ -118,5 +118,334 @@ function download(content,name,type){let a=document.createElement('a'),u=URL.cre
 export.onclick=()=>download(JSON.stringify(db,null,2),'debt-backup.json','application/json');
 restore.onclick=()=>{let f=file.files[0];if(!f)return alert('اختر ملف JSON');if(!confirm('سيتم استبدال البيانات الحالية. متابعة؟'))return;let reader=new FileReader();reader.onload=()=>{try{let x=JSON.parse(reader.result);if(!Array.isArray(x.clients)||!Array.isArray(x.payments))throw 0;db=x;save();alert('تمت الاستعادة')}catch(e){alert('ملف غير صالح')}};reader.readAsText(f)};
 try{db=JSON.parse(localStorage.getItem(KEY))||initial()}catch(e){db=initial()}save();
-</script>
+</script>JavaScript
+
+const KEY = 'debt_collection_v2';
+const $ = id => document.getElementById(id);
+
+let db;
+
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;',
+  '"':'&quot;', "'":'&#39;'
+}[c]));
+
+const dateNow = () => {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,'0'),
+    String(d.getDate()).padStart(2,'0')
+  ].join('-');
+};
+
+function initial() {
+  return {
+    clients: [
+      {id:1,name:'أحمد محمد علي',phone:'770000101',
+       fin:'FIN-2026-001',contract:'مرابحة',
+       total:3000000,balance:1800000,days:95,
+       risk:'مرتفع',branch:'فرع حدة'},
+      {id:2,name:'محمد عبدالله',phone:'770000102',
+       fin:'FIN-2026-002',contract:'إجارة',
+       total:2500000,balance:2200000,days:120,
+       risk:'حرج',branch:'المركز الرئيسي'},
+      {id:3,name:'علي حسن صالح',phone:'770000103',
+       fin:'FIN-2026-003',contract:'مرابحة',
+       total:1800000,balance:900000,days:45,
+       risk:'متوسط',branch:'فرع التحرير'}
+    ],
+    payments: [
+      {id:1,cid:1,date:dateNow(),amount:100000,
+       method:'نقدي',collector:'هاني'},
+      {id:2,cid:3,date:dateNow(),amount:60000,
+       method:'نقدي',collector:'هاني'}
+    ]
+  };
+}
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(db));
+  render();
+}
+
+function render() {
+  const paid = db.payments.reduce(
+    (s,p) => s + Number(p.amount || 0), 0
+  );
+
+  const bal = db.clients.reduce(
+    (s,c) => s + Number(c.balance || 0), 0
+  );
+
+  $('nClients').textContent = db.clients.length;
+  $('nLate').textContent =
+    db.clients.filter(c => Number(c.days)>0).length;
+  $('nBalance').textContent = fmt(bal);
+  $('nPaid').textContent = fmt(paid);
+
+  $('latest').innerHTML = db.payments.slice(-5).reverse()
+    .map(p => {
+      const c = db.clients.find(x => x.id === p.cid);
+      return `<p>${esc(p.date)} — ${esc(c?.name || 'عميل')}
+      — <b>${fmt(p.amount)} ريال</b></p>`;
+    }).join('') || 'لا توجد عمليات';
+
+  const q = $('search').value.toLowerCase();
+  const r = $('riskFilter').value;
+
+  const arr = db.clients.filter(c =>
+    (!q || (c.name+' '+c.fin+' '+c.phone).toLowerCase().includes(q))
+    && (!r || c.risk === r)
+  );
+
+  $('clientRows').innerHTML = arr.map(c => `
+    <tr>
+      <td>${esc(c.name)}<small>${esc(c.phone)}</small></td>
+      <td>${esc(c.fin)}</td>
+      <td>${esc(c.contract)}</td>
+      <td>${fmt(c.balance)} ريال</td>
+      <td>${c.days} يوم</td>
+      <td>${esc(c.risk)}</td>
+      <td>
+        <div class="actions">
+          <button class="edit" onclick="editClient(${c.id})">تعديل</button>
+          <button onclick="goPay(${c.id})">تحصيل</button>
+          <button class="del" onclick="removeClient(${c.id})">حذف</button>
+        </div>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="7">لا توجد نتائج</td></tr>';
+
+  $('payClient').innerHTML = db.clients.map(c =>
+    `<option value="${c.id}">${esc(c.name)} — ${esc(c.fin)}</option>`
+  ).join('');
+
+  $('paymentRows').innerHTML = db.payments.slice().reverse()
+    .map(p => `
+      <tr>
+        <td>${esc(p.date)}</td>
+        <td>${esc(db.clients.find(c=>c.id===p.cid)?.name || 'محذوف')}</td>
+        <td>${fmt(p.amount)} ريال</td>
+        <td>${esc(p.method)}</td>
+        <td>${esc(p.collector || '-')}</td>
+      </tr>
+    `).join('');
+}
+
+// التنقل بين الصفحات
+document.querySelectorAll('nav button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('nav button')
+      .forEach(x => x.classList.remove('active'));
+
+    document.querySelectorAll('main section')
+      .forEach(x => x.classList.add('hidden'));
+
+    b.classList.add('active');
+    $(b.dataset.page).classList.remove('hidden');
+    render();
+  });
+});
+
+// إضافة وتعديل العملاء
+function resetClientForm() {
+  $('clientForm').reset();
+  $('editId').value = '';
+  $('risk').value = 'متوسط';
+  $('dlgTitle').textContent = 'إضافة عميل';
+}
+
+$('add').addEventListener('click', () => {
+  resetClientForm();
+  $('dlg').showModal();
+});
+
+$('close').addEventListener('click', () => $('dlg').close());
+
+$('clientForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const id = Number($('editId').value);
+
+  const c = {
+    id: id || Date.now(),
+    name: $('name').value.trim(),
+    phone: $('phone').value,
+    fin: $('fin').value.trim(),
+    contract: $('contract').value,
+    total: Number($('total').value),
+    balance: Number($('balance').value),
+    days: Number($('days').value || 0),
+    risk: $('risk').value,
+    branch: $('branch').value
+  };
+
+  if (!c.name || !c.fin || c.total < 0 ||
+      c.balance < 0 || c.days < 0) {
+    alert('يرجى مراجعة البيانات المدخلة');
+    return;
+  }
+
+  if (c.balance > c.total) {
+    alert('الرصيد المتبقي أكبر من إجمالي التمويل');
+    return;
+  }
+
+  if (id) {
+    db.clients = db.clients.map(x => x.id === id ? c : x);
+  } else {
+    db.clients.push(c);
+  }
+
+  $('dlg').close();
+  save();
+});
+
+window.editClient = function(id) {
+  const c = db.clients.find(x => x.id === id);
+  if (!c) return;
+
+  resetClientForm();
+  $('dlgTitle').textContent = 'تعديل بيانات العميل';
+
+  $('editId').value = c.id;
+
+  ['name','phone','fin','contract','total',
+   'balance','days','risk','branch'].forEach(k => {
+    $(k).value = c[k] ?? '';
+  });
+
+  $('dlg').showModal();
+};
+
+window.removeClient = function(id) {
+  if (!confirm('هل تريد حذف العميل؟')) return;
+
+  db.clients = db.clients.filter(c => c.id !== id);
+  save();
+};
+
+window.goPay = function(id) {
+  document.querySelector('[data-page="payments"]').click();
+  $('payClient').value = id;
+};
+
+// البحث والتصفية
+$('search').addEventListener('input', render);
+$('riskFilter').addEventListener('change', render);
+
+// تسجيل التحصيل
+$('payDate').value = dateNow();
+
+$('paymentForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const id = Number($('payClient').value);
+  const amount = Number($('payAmount').value);
+  const c = db.clients.find(x => x.id === id);
+
+  if (!c || amount <= 0) {
+    alert('يرجى اختيار العميل وإدخال مبلغ صحيح');
+    return;
+  }
+
+  if (amount > c.balance &&
+      !confirm('المبلغ أكبر من الرصيد المتبقي. متابعة؟')) {
+    return;
+  }
+
+  c.balance = Math.max(0, c.balance - amount);
+
+  db.payments.push({
+    id: Date.now(),
+    cid: id,
+    date: $('payDate').value,
+    amount,
+    method: $('payMethod').value,
+    collector: $('payCollector').value,
+    receipt: $('payReceipt').value
+  });
+
+  $('paymentForm').reset();
+  $('payDate').value = dateNow();
+
+  save();
+  alert('تم تسجيل عملية التحصيل بنجاح');
+});
+
+// النسخ الاحتياطي
+function download(content, name, type) {
+  const a = document.createElement('a');
+  const u = URL.createObjectURL(
+    new Blob([content], {type})
+  );
+
+  a.href = u;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+
+$('export').addEventListener('click', () => {
+  download(
+    JSON.stringify(db, null, 2),
+    'debt-backup.json',
+    'application/json'
+  );
+});
+
+$('restore').addEventListener('click', () => {
+  const f = $('file').files[0];
+
+  if (!f) {
+    alert('اختر ملف JSON');
+    return;
+  }
+
+  if (!confirm('سيتم استبدال البيانات الحالية. متابعة؟')) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const x = JSON.parse(reader.result);
+
+      if (!Array.isArray(x.clients) ||
+          !Array.isArray(x.payments)) {
+        throw new Error('Invalid data');
+      }
+
+      db = x;
+      save();
+      alert('تمت استعادة البيانات بنجاح');
+
+    } catch(e) {
+      alert('ملف النسخة الاحتياطية غير صالح');
+    }
+  };
+
+  reader.readAsText(f);
+});
+
+// تحميل البيانات السابقة
+try {
+  const oldData = localStorage.getItem(KEY);
+  db = oldData ? JSON.parse(oldData) : initial();
+
+  if (!Array.isArray(db.clients) ||
+      !Array.isArray(db.payments)) {
+    throw new Error('Invalid data');
+  }
+} catch(e) {
+  db = initial();
+}
+
+render();
+
 </body></html>
